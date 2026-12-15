@@ -106,7 +106,7 @@ sudo zypper install two-time
 ## ꥟ Install Shell — from GitHub
 
 ```
-git clone https://github.com/TwoTimeMilestone4/two-time.git
+git clone https://github.com/Azuretime-Developer-s/two-time.git
 cd two-time
 
 cargo build --release
