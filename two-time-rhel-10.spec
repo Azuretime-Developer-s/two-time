@@ -2,17 +2,17 @@
 
 Name:           two-time
 Version:        1.1.1
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        lore-coding shell with Two Time vibe ꥟
 License:        MIT
-URL:            https://github.com/TwoTimeMilestone4/two-time
-Source0:        https://github.com/TwoTimeMilestone4/two-time/archive/refs/tags/v1.1.1.tar.gz
+URL:            https://github.com/Azuretime-Developer-s/two-time
+Source0:        https://github.com/Azuretime-Developer-s/two-time/archive/refs/tags/v1.1.1.tar.gz
 # GitHub tarball is TwoTimeMilestone4/two-time/archive/v1.0.0.tar.gz -> two-time-1.0.0/
 BuildRequires:  cargo rust
 Requires:       zsh
 
 # Font - Patches for Enterprise Linux (Depends on package name)
-Requires: google-noto*
+Requires: google-noto-fonts-all
 
 %description
 A fragile cultist that holds a terrible secret. Bearing nothing other than a sleek dagger and a manic smile, they're able to earn a second life through risk and sacrifice.
