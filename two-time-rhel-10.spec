@@ -1,13 +1,12 @@
 %global debug_package %{nil}
 
 Name:           two-time
-Version:        1.1.1
-Release:        4%{?dist}
+Version:        1.2.0
+Release:        1%{?dist}
 Summary:        lore-coding shell with Two Time vibe ꥟
 License:        MIT
 URL:            https://github.com/Azuretime-Developer-s/two-time
-Source0:        https://github.com/Azuretime-Developer-s/two-time/archive/refs/tags/v1.1.1.tar.gz
-# GitHub tarball is TwoTimeMilestone4/two-time/archive/v1.0.0.tar.gz -> two-time-1.0.0/
+Source0:        https://github.com/Azuretime-Developer-s/two-time/archive/refs/tags/v1.2.0.tar.gz
 BuildRequires:  cargo rust
 Requires:       zsh
 
@@ -17,7 +16,7 @@ Requires: google-noto-fonts-all
 %description
 A fragile cultist that holds a terrible secret. Bearing nothing other than a sleek dagger and a manic smile, they're able to earn a second life through risk and sacrifice.
 Symbol ꥟ (U+A95F) everywhere. Own theme NOT p10k: ꥟ user@host path {branch} ꥟
-Themes: azuretime, two_time, azure, spawn - colors from FORSAKEN Wiki: Dark Slate Blue, Azurewrath deep purple-blue, neon white spawn.
+Themes: azuretime, spawn and every Forsaken character.
 Login shell via chsh -s /usr/bin/two-time - GLORY TO THE SPAWN
 
 %prep
@@ -41,6 +40,14 @@ echo "  ꥟ two-time installed - chsh -s /usr/bin/two-time"
 %{_datadir}/doc/%{name}/README.md
 
 %changelog
+* Wed Dec 23 2026 Azuretime Developers - 1.2.0-1
+- Themes for all 21 Forsaken survivors and killers
+- 2v12 (Double Trouble) roleplay mode
+- Removed the startup missing-font check
+- RHEL 8 and 9 spec files
+- Ownership moved to Azuretime Developers
+- Assisted by Claude
+
 * Tue Nov 24 2026 TwoTimeMilestone4 - 1.1.1-3
 - *GASP* CURSE YOU!! Fixed dependencies again!!
 

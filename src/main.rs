@@ -1,4 +1,4 @@
-// MIT - TwoTimeMilestone4 - reads ~/.zshrc + shared config
+// MIT - Azuretime Developers (originally TwoTimeMilestone4) - reads ~/.zshrc + shared config
 mod theme;
 mod rp;
 use theme::Theme;
@@ -6,21 +6,13 @@ use colored::Colorize;
 use rustyline::DefaultEditor;
 use std::{env, process::Command};
 
-fn require_noto() {
-    let has = Command::new("sh").arg("-c").arg("fc-list :charset=A95F | grep -qi noto").status().map(|s| s.success()).unwrap_or(false);
-    if !has {
-        eprintln!("  ꥟ missing glyph U+A95F");
-        eprintln!("  Ubuntu: sudo apt install fonts-noto -y");
-        eprintln!("  Fedora/RHEL: sudo dnf install google-* -y");
-        eprintln!("  openSUSE: sudo zypper install google-*");
-        std::process::exit(1);
-    }
-}
-
 fn get_theme() -> Theme {
     let args: Vec<String> = env::args().collect();
     if args.len() >= 3 && args[1] == "theme" {
-        let t = Theme::from_name(&args[2]);
+        let Some(t) = Theme::find(&args[2]) else {
+            eprintln!("  ꥟ unknown theme: {} (see two-time --list-themes)", args[2]);
+            return Theme::azuretime();
+        };
         if let Some(h) = dirs::home_dir() {
             let d = h.join(".config/two-time");
             let _ = std::fs::create_dir_all(&d);
@@ -78,16 +70,14 @@ fn main() -> rustyline::Result<()> {
 
     // Direct CLI entry to Forsaken TUI Roleplay
     if args.iter().any(|a| a == "rp" || a == "--rp" || a == "roleplay" || a == "--roleplay" || a == "forsaken") {
-        require_noto();
         let th = get_theme();
         let sub_args: Vec<String> = args.iter().skip(1).cloned().collect();
         rp::handle_cli_rp_args(&sub_args, &th);
         return Ok(());
     }
 
-    require_noto();
-    let th = get_theme();
-    println!("{}", th.welcome.truecolor(122, 165, 214).bold());
+    let mut th = get_theme();
+    println!("{}", format!("\n  ꥟ {}\n", th.name.to_uppercase()).truecolor(th.user_col.0, th.user_col.1, th.user_col.2).bold());
     println!("  ꥟ Type '{}' for Forsaken Roleplay (Killer vs Survivor) | https://forsaken.wiki\n", "rp".bold().cyan());
 
     let mut rl = DefaultEditor::new()?;
@@ -121,15 +111,31 @@ fn main() -> rustyline::Result<()> {
                         rp::handle_cli_rp_args(&p, &th);
                         last = 0;
                     }
+                    "theme" => {
+                        match p.get(1).and_then(|n| Theme::find(n)) {
+                            Some(t) => {
+                                if let Some(h) = dirs::home_dir() {
+                                    let d = h.join(".config/two-time");
+                                    let _ = std::fs::create_dir_all(&d);
+                                    let _ = std::fs::write(d.join("theme"), t.name);
+                                    let _ = std::fs::write(d.join("config"), format!("theme={}\n", t.name));
+                                }
+                                th = t;
+                                last = 0;
+                            }
+                            None => { eprintln!("  ꥟ themes: {}", Theme::all().join(", ")); last = 1; }
+                        }
+                    }
                     "help" => {
                         println!("  ꥟ Two-Time Builtin Commands:");
                         println!("     rp / roleplay / forsaken - Enter TUI Forsaken Roleplay (Killer & Survivor RP)");
+                        println!("       • rp 2v12              - Double Trouble: two killers");
                         println!("       • rp quick             - Quick start Two Time vs Azure lore clash");
                         println!("       • rp codex             - Full November 2026 Forsaken roster & map codex");
                         println!("       • rp help              - View roleplay argument options");
                         println!("     cd [dir]                - Change directory");
                         println!("     clear / respawn / spawn - Clear screen");
-                        println!("     theme <name>            - Change theme (azuretime, two_time, azure, spawn)");
+                        println!("     theme <name>            - Change theme (every Forsaken character + azuretime, spawn)");
                         println!("     exit / quit             - Exit shell");
                         last = 0;
                     }

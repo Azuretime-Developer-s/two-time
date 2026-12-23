@@ -1,4 +1,4 @@
-// MIT - TwoTimeMilestone4 - Forsaken TUI Roleplay Engine
+// MIT - Azuretime Developers (originally TwoTimeMilestone4) - Forsaken TUI Roleplay Engine
 // Complete roster as of November 2026 & canonical maps verified from https://forsaken.wiki
 use colored::Colorize;
 use rustyline::DefaultEditor;
@@ -279,6 +279,7 @@ pub struct RoleplaySession {
     pub player_role: PlayerRole,
     pub survivor: SurvivorData,
     pub killer: KillerData,
+    pub partner: Option<KillerData>, // 2v12 second killer
     pub arena: Arena,
     pub stance: Stance,
     pub log: Vec<RPLogEntry>,
@@ -721,6 +722,7 @@ impl RoleplaySession {
             player_role,
             survivor,
             killer,
+            partner: None,
             arena,
             stance: Stance::Defiant,
             log: Vec::new(),
@@ -730,6 +732,50 @@ impl RoleplaySession {
 
         session.seed_intro_narrative();
         session
+    }
+
+    /// 2v12 (Double Trouble): add a second killer.
+    pub fn add_partner(&mut self, id: KillerId) {
+        if id == self.killer.id { return; }
+        let p = KillerData::new(id);
+        self.log.push(RPLogEntry {
+            speaker: "DOUBLE TROUBLE".to_string(),
+            role_tag: "ENVIRONMENT".to_string(),
+            text: format!("A second hunter steps from the fog: {} joins {}. Killer damage is reduced by 30%.", p.name, self.killer.name),
+            is_narrative: true,
+        });
+        self.partner = Some(p);
+    }
+
+    fn killer_damage(&self, base: i32) -> i32 {
+        if self.partner.is_some() { base * 7 / 10 } else { base }
+    }
+
+    /// Swap which killer is in focus (the one you play or fight).
+    pub fn switch_killer(&mut self) {
+        if let Some(p) = self.partner.as_mut() {
+            if p.hp > 0 { std::mem::swap(p, &mut self.killer); }
+        }
+        self.update_tension();
+    }
+
+    fn partner_turn(&mut self) {
+        if self.killer.hp <= 0 { self.switch_killer(); }
+        if self.turn % 2 != 0 || self.survivor.hp <= 0 { return; }
+        let Some(p) = self.partner.as_ref().filter(|p| p.hp > 0) else { return };
+        let abilities = p.abilities();
+        let ab = &abilities[(self.turn as usize / 2) % abilities.len()];
+        let name = p.name;
+        let dmg = self.killer_damage(ab.power);
+        self.survivor.hp = (self.survivor.hp - dmg).max(0);
+        self.log.push(RPLogEntry {
+            speaker: name.to_string(),
+            role_tag: "KILLER".to_string(),
+            text: format!("*flanks with {}* {} damage to {}! (Survivor HP: {}/{})", ab.name, dmg, self.survivor.name, self.survivor.hp, self.survivor.max_hp),
+            is_narrative: false,
+        });
+        self.check_second_life();
+        self.update_tension();
     }
 
     fn seed_intro_narrative(&mut self) {
@@ -901,6 +947,9 @@ impl RoleplaySession {
             k_bar,
             k_extra.red()
         );
+        if let Some(p) = &self.partner {
+            println!("  [2v12 PARTNER] {}  HP {}/{}  (press 7 to switch)", p.name.bold(), p.hp, p.max_hp);
+        }
 
         println!("{}", "╠════════════════════════════════════════════════════════════════════════════════════════════════════════╣".bright_blue());
         println!("║ {:<102} ║", "꥟ NARRATIVE & DIALOGUE LOG (Recent exchanges):".bold().truecolor(224, 224, 224));
@@ -1277,7 +1326,7 @@ impl RoleplaySession {
         let abilities = self.killer.abilities();
         let ab = &abilities[idx];
 
-        let dmg = ab.power;
+        let dmg = self.killer_damage(ab.power);
         self.survivor.hp = (self.survivor.hp - dmg).max(0);
 
         self.log.push(RPLogEntry {
@@ -1365,7 +1414,7 @@ impl RoleplaySession {
         } else {
             // User is Killer attacking
             if low.contains("slash") || low.contains("cleave") || low.contains("strike") || low.contains("rend") || low.contains("pounce") || low.contains("tentacle") || low.contains("choke") || low.contains("chainsaw") || low.contains("bite") || low.contains("hook") {
-                let dmg = 25;
+                let dmg = self.killer_damage(25);
                 self.survivor.hp = (self.survivor.hp - dmg).max(0);
                 self.check_second_life();
             }
@@ -1393,6 +1442,8 @@ impl RoleplaySession {
             text: response,
             is_narrative: false,
         });
+
+        self.partner_turn();
 
         if self.turn % 3 == 0 {
             self.generate_environmental_beat();
@@ -1905,9 +1956,10 @@ pub fn select_character_and_start() {
         println!("║   {} Play as a KILLER (8 Playable Horrors: Azure, Slasher, c00lkidd, Noli, Nosferatu...) {:<13} ║", "[2]".bold().red(), "");
         println!("║   {} Canonical Lore Clashes (Two Time vs Azure, 007n7 vs c00lkidd, Jane vs John...) {:<17} ║", "[3]".bold().magenta(), "");
         println!("║   {} Read Full Forsaken Roster & Map Codex (November 2026 Database) {:<30} ║", "[4]".bold().yellow(), "");
+        println!("  [5] 2v12 Double Trouble (two killers)");
         println!("║   {} Return to Two-Time Linux Shell {:<67} ║", "[0]".bold().red(), "");
         println!("{}", "╚════════════════════════════════════════════════════════════════════════════════════════════════════════╝".bright_blue());
-        print!("\n  ꥟ Select [0-4]: ");
+        print!("\n  ꥟ Select [0-5]: ");
         let _ = io::stdout().flush();
 
         let line = match rl.readline("") {
@@ -1937,10 +1989,35 @@ pub fn select_character_and_start() {
             "4" => {
                 display_full_codex(&mut rl);
             }
+            "5" => run_double_trouble(&mut rl),
             "0" | "exit" | "quit" => break,
             _ => continue,
         }
     }
+}
+
+fn run_double_trouble(rl: &mut DefaultEditor) {
+    println!("\n  ꥟ 2v12: choose your role");
+    println!("  [1] Survivor   [2] Killer");
+    let role = match rl.readline("  ꥟ ").ok().as_deref().map(str::trim) {
+        Some("1") => PlayerRole::Survivor,
+        Some("2") => PlayerRole::Killer,
+        _ => return,
+    };
+    let setup = if role == PlayerRole::Survivor { prompt_survivor_setup(rl) } else { prompt_killer_setup(rl) };
+    let Some((s_id, k_id, arena)) = setup else { return };
+
+    let others: Vec<KillerId> = KillerId::all().iter().copied().filter(|k| *k != k_id).collect();
+    println!("\n─── SECOND KILLER ───");
+    for (i, k) in others.iter().enumerate() {
+        println!("  [{}] {}", i + 1, KillerData::new(*k).name);
+    }
+    let choice = rl.readline("  ꥟ ").ok().and_then(|l| l.trim().parse::<usize>().ok());
+    let Some(k2) = choice.and_then(|n| n.checked_sub(1)).and_then(|n| others.get(n)) else { return };
+
+    let mut session = RoleplaySession::new(role, s_id, k_id, arena);
+    session.add_partner(*k2);
+    run_roleplay_loop(&mut session, rl);
 }
 
 fn prompt_survivor_setup(rl: &mut DefaultEditor) -> Option<(SurvivorId, KillerId, Arena)> {
@@ -2150,7 +2227,7 @@ fn prompt_arena(rl: &mut DefaultEditor) -> Arena {
 fn run_roleplay_loop(session: &mut RoleplaySession, rl: &mut DefaultEditor) {
     loop {
         session.render_screen();
-        print!("  ꥟ Your Move [1: RP, 2: Lore, 3: Ability, 4: Stance, 5: Codex, 6: Move, 0: Exit]: ");
+        print!("  ꥟ Your Move [1: RP, 2: Lore, 3: Ability, 4: Stance, 5: Codex, 6: Move, 7: Switch Killer (2v12), 0: Exit]: ");
         let _ = io::stdout().flush();
 
         let line = match rl.readline("") {
@@ -2165,6 +2242,7 @@ fn run_roleplay_loop(session: &mut RoleplaySession, rl: &mut DefaultEditor) {
             "4" => session.handle_emotional_stance(),
             "5" => session.handle_codex(),
             "6" => session.handle_relocate(),
+            "7" => session.switch_killer(),
             "0" | "exit" | "quit" => {
                 println!("\n  ꥟ Departing from the Forsaken Roleplay Arena...\n");
                 break;
@@ -2248,6 +2326,8 @@ pub fn handle_cli_rp_args(args: &[String], th: &Theme) {
         println!("{}", "\n─── FORSAKEN TUI ROLEPLAY USAGE ───".bold().cyan());
         println!("  two-time rp                     - Interactive character & realm selection");
         println!("  two-time rp quick               - Quick Lore Clash: Two Time vs Azure (Aspen)");
+        println!("  two-time rp 2v12                - Double Trouble: pick two killers");
+        println!("  two-time rp 2v12 --survivor <name> --killer <name> --killer2 <name>");
         println!("  two-time rp codex               - Read full November 2026 Forsaken Roster Codex");
         println!("  two-time rp --survivor <name> --killer <name> [--map <name>] [--role <survivor|killer>]");
         println!("  Example: two-time rp --survivor twotime --killer azure --map reborn");
@@ -2256,6 +2336,8 @@ pub fn handle_cli_rp_args(args: &[String], th: &Theme) {
         return;
     }
 
+    let double = args.iter().any(|a| a == "2v12" || a == "--2v12");
+    let mut k2_id = None;
     let mut s_id = None;
     let mut k_id = None;
     let mut arena_id = None;
@@ -2273,6 +2355,9 @@ pub fn handle_cli_rp_args(args: &[String], th: &Theme) {
                 if let Some(val) = args.get(i + 1) {
                     k_id = KillerId::from_str(val);
                 }
+            }
+            "--killer2" | "-k2" => {
+                k2_id = args.get(i + 1).and_then(|v| KillerId::from_str(v));
             }
             "--map" | "--arena" | "-m" | "map" | "arena" => {
                 if let Some(val) = args.get(i + 1) {
@@ -2295,10 +2380,39 @@ pub fn handle_cli_rp_args(args: &[String], th: &Theme) {
         let arena = arena_id.unwrap_or(Arena::RebornFamilyAbode);
         if let Ok(mut rl) = DefaultEditor::new() {
             let mut session = RoleplaySession::new(role, s, k, arena);
+            if let Some(k2) = k2_id {
+                session.add_partner(k2);
+            } else if double {
+                let fallback = if k == KillerId::Azure { KillerId::Slasher } else { KillerId::Azure };
+                session.add_partner(fallback);
+            }
             run_roleplay_loop(&mut session, &mut rl);
             return;
         }
     }
 
+    if double {
+        if let Ok(mut rl) = DefaultEditor::new() {
+            run_double_trouble(&mut rl);
+            return;
+        }
+    }
+
     run_forsaken_roleplay(th);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn double_trouble_scales_damage_and_switches() {
+        let mut s = RoleplaySession::new(PlayerRole::Killer, SurvivorId::Noob, KillerId::Azure, Arena::RobloxHQ);
+        assert_eq!(s.killer_damage(30), 30);
+        s.add_partner(KillerId::Azure);
+        assert!(s.partner.is_none());
+        s.add_partner(KillerId::Noli);
+        assert_eq!(s.killer_damage(30), 21);
+        s.switch_killer();
+        assert!(s.killer.id == KillerId::Noli);
+    }
 }

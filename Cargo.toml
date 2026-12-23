@@ -1,12 +1,12 @@
 [package]
 name = "two-time"
-version = "1.0.0"
+version = "1.2.0"
 edition = "2021"
 license = "MIT"
 description = "A fragile cultist that holds a terrible secret. Bearing nothing other than a sleek dagger and a manic smile, they're able to earn a second life through risk and sacrifice."
-authors = ["TwoTimeMilestone4"]
-repository = "https://github.com/TwoTimeMilestone4"
-homepage = "https://github.com/TwoTimeMilestone4"
+authors = ["Azuretime Developers"]
+repository = "https://github.com/Azuretime-Developer-s/two-time"
+homepage = "https://github.com/Azuretime-Developer-s/two-time"
 
 [dependencies]
 rustyline = "14"

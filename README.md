@@ -20,7 +20,7 @@ This is **NOT vibecoding**. This is **lore-coding**.
 
 A custom Linux login shell built in Rust with Two Time vibe from FORSAKEN. Symbol `꥟` (U+A95F) everywhere. Lore-checked from official FORSAKEN Wiki. Works with `chsh -s /usr/bin/two-time`.
 
-MIT License — Author: TwoTimeMilestone4 — https://github.com/Azuretime-Developer-s/two-time
+MIT License — Maintained by [Azuretime Developers](https://github.com/Azuretime-Developer-s/), originally by TwoTimeMilestone4
 
 ---
 
@@ -35,10 +35,10 @@ All descriptions verified from FORSAKEN Wiki.
 
 ---
 
-## ꥟ Features — final v1.1.0
+## ꥟ Features — v1.2.0
 
 - Real login shell: `/usr/bin/two-time` + `/etc/shells` + `chsh`
-- Symbol `꥟` everywhere, requires Noto font U+A95F only — **no Powerlevel10k, no Nerd Font needed**
+- Symbol `꥟` everywhere, Noto font recommended for U+A95F — **no Powerlevel10k, no Nerd Font needed**
 - Own theme — NOT p10k — ` ꥟  user@host path {branch}  ꥟ ` — no `` double sep bug, no `||` fallback, no `[]` brackets
 - Dynamic `user@host` — reads real USER + HOSTNAME from `$HOSTNAME` / `hostname` / `/etc/hostname`, not hardcoded `azure@void`
 - OSC title `\x1b]0;...\x07` printed **separately** from prompt — fixes cursor bug where `sudo` appeared far right
@@ -59,10 +59,31 @@ All descriptions verified from FORSAKEN Wiki.
 | `two_time` | Dark Slate Blue #5A6A8A + dark blue #1E2A3A + black | Dark Slate Blue hair, dark blue shirt, black gloves |
 | `azure` | deep purple-blue #6A4C93 + black skin #0A0A0A + purple torso #3A2A4A + neon white | Azurewrath — deep purple-blue |
 | `spawn` | neon white #E0E0E0 + black #0A0A0A + gray | Spawn emblem glowing neon white |
+| `chance` | #D4AF37 + #6E6E6E, error #B22222 | Chance |
+| `shedletsky` | #F2C14E + #A05A2C, error #C0392B | Shedletsky |
+| `elliot` | #E5533D + #F4C542, error #8B0000 | Elliot |
+| `guest1337` | #6B8E23 + #556B2F, error #B03A2E | Guest 1337 |
+| `noob` | #F5CD30 + #0D69AC, error #C4281C | Noob |
+| `007n7` | #4FA3D1 + #8C6D46, error #C0392B | 007n7 |
+| `builderman` | #F28C28 + #2E86C1, error #C0392B | Builderman |
+| `dusekkar` | #F39C12 + #7D3C98, error #C0392B | Dusekkar |
+| `jane_doe` | #C9B8A8 + #8E6C88, error #A93226 | Jane Doe |
+| `taph` | #B7950B + #5D6D7E, error #922B21 | Taph |
+| `veeronica` | #FF4FA3 + #00C2D1, error #C0392B | Veeronica |
+| `helperbot` | #7FDBFF + #AAB7B8, error #E74C3C | Helperbot |
+| `slasher` | #7A8B5A + #8B2500, error #CC0000 | Slasher |
+| `c00lkidd` | #FF2A00 + #FFB000, error #FFFFFF | c00lkidd |
+| `john_doe` | #FFE600 + #7A7A7A, error #FF0033 | John Doe |
+| `1x1x1x1` | #00FF66 + #0B8F4D, error #FF0000 | 1x1x1x1 |
+| `guest666` | #D00000 + #6A040F, error #FFBA08 | Guest 666 |
+| `noli` | #9D4EDD + #5A189A, error #E0AAFF | Noli |
+| `nosferatu` | #A4161A + #4A4E69, error #F2E9E4 | Nosferatu |
+
+Character colors are fan picks, not official values.
 
 ---
 
-## ꥟ Install Noto (required for ꥟)
+## ꥟ Install Noto (recommended, to display ꥟)
 
 Only `꥟` needs Noto — no Powerline/Nerd Font needed anymore:
 
@@ -213,6 +234,8 @@ An interactive TUI roleplay system lore-coded directly from [FORSAKEN Wiki](http
   # Quick start canonical lore clashes
   two-time rp quick
   two-time rp codex
+  two-time rp 2v12
+  two-time rp 2v12 --survivor noob --killer azure --killer2 noli
   two-time rp --survivor twotime --killer azure --map reborn
   two-time rp --role killer --survivor 007n7 --killer coolkidd --map robloxhq
 
@@ -273,8 +296,8 @@ Thanks goes to these wonderful people ([emoji key](https://allcontributors.org/e
 <table>
   <tbody>
     <tr>
-      <td align="center" valign="top" width="14.28%"><a href="https://github.com/randomcr3o"><img src="https://avatars.githubusercontent.com/u/94728590?v=4&size=100" width="100px" height="100px" alt="randomcreo"/><br /><sub><b>randomcreo</b></sub></a><br /><a href="https://github.com/TwoTimeMilestone4/two-time/commits?author=randomcr3o" title="Code">💻</a> <a href="https://github.com/TwoTimeMilestone4/two-time/commits?author=randomcr3o" title="Tests">⚠️</a> <a href="https://github.com/TwoTimeMilestone4/two-time/pulls?q=is%3Apr+reviewed-by%3Arandomcr3o" title="Reviewed Pull Requests">👀</a> <a href="https://github.com/TwoTimeMilestone4/two-time/issues?q=author%3Arandomcr3o" title="Bug reports">🐛</a></td>
-      <td align="center" valign="top" width="14.28%"><a href="https://github.com/AmarahForsakenRBLX"><img src="https://avatars.githubusercontent.com/u/361131138?v=4&size=100" width="100px" height="100px" alt="Elder Amarah (Taken)"/><br /><sub><b>Elder Amarah (Taken)</b></sub></a><br /><a href="https://github.com/TwoTimeMilestone4/two-time/commits?author=AmarahForsakenRBLX" title="Code">💻</a> <a href="https://github.com/TwoTimeMilestone4/two-time/commits?author=AmarahForsakenRBLX" title="Tests">⚠️</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/randomcr3o"><img src="https://avatars.githubusercontent.com/u/94728590?v=4&size=100" width="100px" height="100px" alt="randomcreo"/><br /><sub><b>randomcreo</b></sub></a><br /><a href="https://github.com/Azuretime-Developer-s/two-time/commits?author=randomcr3o" title="Code">💻</a> <a href="https://github.com/Azuretime-Developer-s/two-time/commits?author=randomcr3o" title="Tests">⚠️</a> <a href="https://github.com/Azuretime-Developer-s/two-time/pulls?q=is%3Apr+reviewed-by%3Arandomcr3o" title="Reviewed Pull Requests">👀</a> <a href="https://github.com/Azuretime-Developer-s/two-time/issues?q=author%3Arandomcr3o" title="Bug reports">🐛</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/AmarahForsakenRBLX"><img src="https://avatars.githubusercontent.com/u/361131138?v=4&size=100" width="100px" height="100px" alt="Elder Amarah (Taken)"/><br /><sub><b>Elder Amarah (Taken)</b></sub></a><br /><a href="https://github.com/Azuretime-Developer-s/two-time/commits?author=AmarahForsakenRBLX" title="Code">💻</a> <a href="https://github.com/Azuretime-Developer-s/two-time/commits?author=AmarahForsakenRBLX" title="Tests">⚠️</a></td>
     </tr>
   </tbody>
 </table>
