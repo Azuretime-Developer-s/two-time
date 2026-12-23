@@ -3,7 +3,7 @@ DISTVERSIONPREFIX=	v
 DISTVERSION=	1.2.1
 CATEGORIES=	shells
 
-MAINTAINER=	ports@FreeBSD.org
+MAINTAINER=	2009windowsvistasp2@gmail.com
 COMMENT=	Forsaken-themed login shell and roleplay game
 WWW=		https://github.com/Azuretime-Developer-s/two-time
 
