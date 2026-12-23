@@ -1,12 +1,12 @@
 %global debug_package %{nil}
 
 Name:           two-time
-Version:        1.2.0
+Version:        1.2.1
 Release:        1%{?dist}
 Summary:        lore-coding shell with Two Time vibe ꥟
 License:        MIT
 URL:            https://github.com/Azuretime-Developer-s/two-time
-Source0:        https://github.com/Azuretime-Developer-s/two-time/archive/refs/tags/v1.2.0.tar.gz
+Source0:        https://github.com/Azuretime-Developer-s/two-time/archive/refs/tags/v1.2.1.tar.gz
 BuildRequires:  cargo rust
 Requires:       zsh
 
@@ -40,6 +40,12 @@ echo "  ꥟ two-time installed - chsh -s /usr/bin/two-time"
 %{_datadir}/doc/%{name}/README.md
 
 %changelog
+* Wed Dec 23 2026 Azuretime Developers - 1.2.1-1
+- FreeBSD support
+- two-time -c runs the command with /bin/sh
+- Ctrl-C no longer exits the shell
+- Assisted by Claude
+
 * Wed Dec 23 2026 Azuretime Developers - 1.2.0-1
 - Themes for all 21 Forsaken survivors and killers
 - 2v12 (Double Trouble) roleplay mode

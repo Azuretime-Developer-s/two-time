@@ -1,3 +1,15 @@
+# v1.2.1 — 2026-12-23
+
+> **Assisted by Claude**
+
+## Added
+- FreeBSD support, with a port in `freebsd/shells/two-time` and a GitHub Actions workflow that builds the package.
+
+## Fixed
+- `two-time -c "command"` runs the command with `/bin/sh`, so `scp`, `ssh host command` and `su -c` work when two-time is the login shell.
+- Ctrl-C drops the current line, or interrupts the running command, without exiting the shell.
+- A command killed by a signal is reported as failed.
+
 # v1.2.0 — 2026-12-23
 
 > **Assisted by Claude**

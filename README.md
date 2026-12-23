@@ -124,6 +124,22 @@ sudo zypper install two-time
 
 ---
 
+## ꥟ Install Shell — FreeBSD
+
+With an up-to-date ports tree, from a clone of this repository, as root:
+
+```
+cp -R freebsd/shells/two-time /usr/ports/shells/
+cd /usr/ports/shells/two-time
+make makesum
+make install clean
+chsh -s /usr/local/bin/two-time your_user
+```
+
+The port adds `two-time` to `/etc/shells`. It is not in the official ports tree.
+
+---
+
 ## ꥟ Install Shell — from GitHub
 
 ```

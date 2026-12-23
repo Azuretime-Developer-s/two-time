@@ -3,7 +3,8 @@ mod theme;
 mod rp;
 use theme::Theme;
 use colored::Colorize;
-use rustyline::DefaultEditor;
+use rustyline::{error::ReadlineError, DefaultEditor};
+use std::os::unix::process::{CommandExt, ExitStatusExt};
 use std::{env, process::Command};
 
 fn get_theme() -> Theme {
@@ -61,8 +62,32 @@ fn display_path() -> String {
     if s.starts_with(&h) { s.replacen(&h, "~", 1) } else { s }
 }
 
+extern "C" fn ignore_signal(_: libc::c_int) {}
+
+/// Runs a foreground command. Ctrl-C and Ctrl-\\ reach the command, not the shell.
+/// A caught signal (unlike an ignored one) goes back to its default on exec.
+fn run_foreground(cmd: &mut Command) -> std::io::Result<i32> {
+    let handler = ignore_signal as extern "C" fn(libc::c_int) as libc::sighandler_t;
+    // SAFETY: the handler does nothing, so it is async-signal-safe.
+    let old = unsafe { (libc::signal(libc::SIGINT, handler), libc::signal(libc::SIGQUIT, handler)) };
+    let status = cmd.status();
+    // SAFETY: restores the dispositions returned above.
+    unsafe {
+        libc::signal(libc::SIGINT, old.0);
+        libc::signal(libc::SIGQUIT, old.1);
+    }
+    status.map(|s| s.code().unwrap_or_else(|| 128 + s.signal().unwrap_or(0)))
+}
+
 fn main() -> rustyline::Result<()> {
     let args: Vec<String> = env::args().collect();
+    // scp, "ssh host command" and su -c run commands through the login shell.
+    // two-time is not a POSIX shell, so /bin/sh does that job.
+    if args.get(1).is_some_and(|a| a == "-c") {
+        let err = Command::new("/bin/sh").args(&args[1..]).exec();
+        eprintln!("two-time: /bin/sh: {}", err);
+        std::process::exit(127);
+    }
     if args.contains(&"--list-themes".to_string()) {
         for t in Theme::all() { println!("{}", t); }
         return Ok(());
@@ -108,8 +133,10 @@ fn main() -> rustyline::Result<()> {
                         last = 0;
                     }
                     "rp" | "roleplay" | "forsaken" => {
-                        rp::handle_cli_rp_args(&p, &th);
-                        last = 0;
+                        // A child process, so Ctrl-C ends the roleplay and not the shell.
+                        let mut cmd = Command::new(env::current_exe()?);
+                        cmd.args(&p).env("TWO_TIME_THEME", th.name);
+                        last = run_foreground(&mut cmd).unwrap_or(1);
                     }
                     "theme" => {
                         match p.get(1).and_then(|n| Theme::find(n)) {
@@ -140,13 +167,15 @@ fn main() -> rustyline::Result<()> {
                         last = 0;
                     }
                     _ => {
-                        match Command::new(&p[0]).args(&p[1..]).spawn() {
-                            Ok(mut ch) => { last = ch.wait().map(|s| s.code().unwrap_or(0)).unwrap_or(1); }
+                        match run_foreground(Command::new(&p[0]).args(&p[1..])) {
+                            Ok(code) => last = code,
                             Err(_) => { eprintln!("  ꥟ not found: {}", p[0]); last = 127; }
                         }
                     }
                 }
             }
+            // Ctrl-C drops the current line; Ctrl-D leaves the shell.
+            Err(ReadlineError::Interrupted) => last = 130,
             Err(_) => break,
         }
     }
