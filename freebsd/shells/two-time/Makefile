@@ -1,15 +1,14 @@
 PORTNAME=	two-time
 DISTVERSIONPREFIX=	v
-DISTVERSION=	1.2.1
+DISTVERSION=	1.2.2
 CATEGORIES=	shells
 
 MAINTAINER=	2009windowsvistasp2@gmail.com
 COMMENT=	Forsaken-themed login shell and roleplay game
 WWW=		https://github.com/Azuretime-Developer-s/two-time
 
-LICENSE=	MIT MPL20
-LICENSE_COMB=	multi
-LICENSE_FILE_MIT=	${WRKSRC}/LICENSE
+LICENSE=	MIT
+LICENSE_FILE=	${WRKSRC}/LICENSE
 
 USES=		cargo
 
@@ -82,10 +81,16 @@ CARGO_CRATES=	bitflags-2.13.2 \
 PLIST_FILES=	"@shell bin/${PORTNAME}"
 PORTDOCS=	CHANGELOG.md README.md
 
-OPTIONS_DEFINE=	DOCS
+PORTEXAMPLES=	two-time.omp.json
+
+OPTIONS_DEFINE=	DOCS EXAMPLES
 
 post-install-DOCS-on:
 	@${MKDIR} ${STAGEDIR}${DOCSDIR}
 	${INSTALL_DATA} ${PORTDOCS:S,^,${WRKSRC}/,} ${STAGEDIR}${DOCSDIR}
+
+post-install-EXAMPLES-on:
+	@${MKDIR} ${STAGEDIR}${EXAMPLESDIR}
+	${INSTALL_DATA} ${WRKSRC}/config/two-time.omp.json ${STAGEDIR}${EXAMPLESDIR}
 
 .include <bsd.port.mk>

@@ -1,7 +1,75 @@
 // MIT - TwoTimeMilestone4 - OWN theme, NOT p10k - lore-coding + OSC fix
 use colored::Colorize;
 use crate::rp::{KillerData, KillerId, SurvivorData, SurvivorId};
-use std::process::Command;
+use std::io::Read;
+use std::process::{Command, Stdio};
+use std::time::{Duration, Instant};
+
+/// What the shell knows about itself when it draws a prompt.
+pub struct Status {
+    pub last: i32,
+    pub jobs: usize,
+}
+
+/// Runs a prompt helper. Gives up after `limit`, so a hung helper cannot hang the shell.
+pub fn capture(cmd: &mut Command, limit: Duration) -> Option<String> {
+    let mut child = cmd.stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn().ok()?;
+    let mut out = child.stdout.take()?;
+    let (tx, rx) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        let mut buf = Vec::new();
+        let _ = out.read_to_end(&mut buf);
+        let _ = tx.send(buf);
+    });
+    let deadline = Instant::now() + limit;
+    let buf = rx.recv_timeout(limit).ok();
+    while buf.is_some() && Instant::now() < deadline {
+        match child.try_wait() {
+            Ok(Some(s)) if s.success() => return buf.map(|b| String::from_utf8_lossy(&b).into_owned()),
+            Ok(Some(_)) | Err(_) => break,
+            Ok(None) => std::thread::sleep(Duration::from_millis(2)),
+        }
+    }
+    let _ = child.kill();
+    let _ = child.wait();
+    None
+}
+
+pub fn is_dumb() -> bool { std::env::var("TERM").is_ok_and(|t| t == "dumb") }
+fn ascii_only() -> bool { is_dumb() || std::env::var("TWO_TIME_ASCII").is_ok_and(|v| v == "1") }
+
+fn pick_glyph(custom: Option<String>, ascii: bool) -> String {
+    match custom {
+        Some(g) => clean(&g),
+        None if ascii => "*".to_string(),
+        None => Theme::SYMBOL.to_string(),
+    }
+}
+
+/// TWO_TIME_GLYPH (empty hides it), then TWO_TIME_ASCII=1 or TERM=dumb, then U+A95F.
+pub fn glyph() -> String { pick_glyph(std::env::var("TWO_TIME_GLYPH").ok(), ascii_only()) }
+
+/// Drops control characters, so a directory or branch name cannot drive the terminal.
+pub fn clean(s: &str) -> String { s.chars().map(|c| if c.is_control() { '?' } else { c }).collect() }
+
+#[derive(Debug, Default, PartialEq)]
+struct Git { branch: String, dirty: bool, ahead: u32, behind: u32 }
+
+fn parse_git(out: &str) -> Option<Git> {
+    let mut g = Git::default();
+    let mut oid = "";
+    for line in out.lines() {
+        if let Some(v) = line.strip_prefix("# branch.oid ") { oid = v; }
+        else if let Some(v) = line.strip_prefix("# branch.head ") { g.branch = v.to_string(); }
+        else if let Some(v) = line.strip_prefix("# branch.ab ") {
+            let mut n = v.split_whitespace().map(|x| x.trim_start_matches(['+', '-']).parse().unwrap_or(0));
+            g.ahead = n.next().unwrap_or(0);
+            g.behind = n.next().unwrap_or(0);
+        } else if !line.starts_with('#') && !line.is_empty() { g.dirty = true; }
+    }
+    if g.branch == "(detached)" { g.branch = format!(":{}", oid.get(..7)?); }
+    (!g.branch.is_empty()).then_some(g)
+}
 
 #[derive(Clone)]
 #[allow(dead_code)]
@@ -89,13 +157,11 @@ impl Theme {
         v.extend(CHARACTER_THEMES.iter().map(|r| r.0));
         v
     }
-    fn git_branch() -> Option<String> {
-        let out=Command::new("git").args(["branch","--show-current"]).output().ok()?;
-        if out.status.success() {
-            let b=String::from_utf8_lossy(&out.stdout).trim().to_string();
-            if !b.is_empty() { return Some(b); }
-        }
-        None
+    fn git() -> Option<Git> {
+        // core.fsmonitor is a command read from the repository config. Do not run it from a prompt.
+        let mut cmd = Command::new("git");
+        cmd.args(["-c", "core.fsmonitor=false", "--no-optional-locks", "status", "--porcelain=v2", "--branch"]);
+        parse_git(&capture(&mut cmd, Duration::from_secs(1))?)
     }
     fn get_user() -> String { std::env::var("USER").or_else(|_| std::env::var("USERNAME")).unwrap_or_else(|_| "user".to_string()) }
     fn get_host() -> String {
@@ -106,26 +172,63 @@ impl Theme {
     }
     pub fn osc_title(title: &str) -> String { format!("\x1b]0;{}\x07", title) }
     pub fn title(&self, path: &str) -> String {
+        if is_dumb() { return String::new(); }
         let user_host=format!("{}@{}", Self::get_user(), Self::get_host());
-        Self::osc_title(&format!("{}:{} - {} - ꥟", user_host, path, self.name))
+        let title = format!("{}:{} - {} {}", user_host, path, self.name, glyph());
+        Self::osc_title(&clean(&title))
     }
-    pub fn prompt(&self, path: &str, last: i32) -> String {
-        let user_host=format!("{}@{}", Self::get_user(), Self::get_host());
-        let user_part = format!("{}", user_host).truecolor(self.user_col.0, self.user_col.1, self.user_col.2).bold();
-        let path_part = format!("{}", path).truecolor(self.path_col.0, self.path_col.1, self.path_col.2);
-        let mut git_part = String::new();
-        if let Some(b)=Self::git_branch() {
-            git_part = format!(" {{{}}}", b).truecolor(self.git_col.0, self.git_col.1, self.git_col.2).to_string();
+    pub fn prompt(&self, path: &str, st: &Status) -> String {
+        let paint = |s: &str, c: (u8,u8,u8)| s.truecolor(c.0, c.1, c.2);
+        let ascii = ascii_only();
+        let sym_col = if st.last == 0 { self.sym_ok } else { self.sym_err };
+        let sym = glyph();
+        let mut parts = Vec::new();
+        if !sym.is_empty() { parts.push(format!(" {} ", paint(&sym, sym_col).bold())); }
+        if st.last != 0 { parts.push(paint(&format!("[{}]", st.last), self.sym_err).bold().to_string()); }
+        // SAFETY: geteuid has no preconditions and cannot fail.
+        if unsafe { libc::geteuid() } == 0 { parts.push(paint("# root", self.sym_err).bold().to_string()); }
+        parts.push(paint(&clean(&format!("{}@{}", Self::get_user(), Self::get_host())), self.user_col).bold().to_string());
+        if ["SSH_CONNECTION", "SSH_TTY"].iter().any(|v| std::env::var_os(v).is_some()) {
+            parts.push(paint("(ssh)", self.user_col).to_string());
         }
-        let sym_col=if last==0 { self.sym_ok } else { self.sym_err };
-        let sym = format!(" {} ", Self::SYMBOL).truecolor(sym_col.0,sym_col.1,sym_col.2).bold();
-        format!("{} {} {}{} {} ", sym, user_part, path_part, git_part, sym)
+        parts.push(paint(&clean(path), self.path_col).to_string());
+        if let Some(g) = Self::git() {
+            let (up, down) = if ascii { ("+", "-") } else { ("\u{2191}", "\u{2193}") };
+            let mut b = clean(&g.branch);
+            if g.dirty { b.push('*'); }
+            if g.ahead > 0 { b.push_str(&format!(" {}{}", up, g.ahead)); }
+            if g.behind > 0 { b.push_str(&format!(" {}{}", down, g.behind)); }
+            parts.push(paint(&format!("{{{}}}", b), self.git_col).to_string());
+        }
+        if st.jobs > 0 { parts.push(paint(&format!("jobs:{}", st.jobs), self.user_col).to_string()); }
+        if sym.is_empty() { parts.push("$".to_string()); }
+        else { parts.push(format!(" {} ", paint(&sym, sym_col).bold())); }
+        format!("{} ", parts.join(" "))
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn glyph_fallbacks() {
+        assert_eq!(pick_glyph(None, false), "\u{a95f}");
+        assert_eq!(pick_glyph(None, true), "*");
+        assert_eq!(pick_glyph(Some(String::new()), false), "");
+        assert_eq!(pick_glyph(Some("\x1b>".into()), true), "?>");
+    }
+    #[test]
+    fn reads_git_state() {
+        let g = parse_git("# branch.oid abcdef123\n# branch.head main\n# branch.ab +2 -3\n? new\n").unwrap();
+        assert_eq!(g, Git { branch: "main".into(), dirty: true, ahead: 2, behind: 3 });
+        assert_eq!(parse_git("# branch.oid abcdef123\n# branch.head (detached)\n").unwrap().branch, ":abcdef1");
+    }
+    #[test]
+    fn capture_gives_up() {
+        let start = Instant::now();
+        assert!(capture(Command::new("sleep").arg("5"), Duration::from_millis(100)).is_none());
+        assert!(start.elapsed() < Duration::from_secs(2));
+    }
     #[test]
     fn every_listed_theme_resolves_to_itself() {
         for n in Theme::all() { assert_eq!(Theme::find(n).expect(n).name, n); }

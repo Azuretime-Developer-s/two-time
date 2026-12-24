@@ -35,6 +35,21 @@ All descriptions verified from FORSAKEN Wiki.
 
 ---
 
+## ꥟ Prompt options — v1.2.2
+
+| Variable | Effect |
+| --- | --- |
+| `TWO_TIME_GLYPH` | Replaces `꥟`; set it empty to hide the glyph |
+| `TWO_TIME_ASCII=1` | Uses `*` and ASCII ahead/behind marks (also with `TERM=dumb`) |
+| `TWO_TIME_PROMPT=oh-my-posh` or `TWO_TIME_OH_MY_POSH=1` | Draws the prompt with oh-my-posh |
+| `TWO_TIME_OH_MY_POSH_CONFIG` | oh-my-posh config file; else `POSH_THEME`, else `~/.config/two-time/two-time.omp.json` |
+
+An example config is in [`config/two-time.omp.json`](config/two-time.omp.json). If oh-my-posh or the config is missing or fails, the built-in prompt is used.
+
+`꥟` (U+A95F) is in the Rejang block, so the font to install is **Noto Sans Rejang**.
+
+---
+
 ## ꥟ Features — v1.2.0
 
 - Real login shell: `/usr/bin/two-time` + `/etc/shells` + `chsh`

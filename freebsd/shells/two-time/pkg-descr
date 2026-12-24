@@ -1,10 +1,12 @@
-two-time is a small interactive shell written in Rust, with a prompt and color
-themes based on characters from the Roblox game Forsaken.  It runs external
-commands, keeps in-session line history, and includes a text-mode roleplay
-game started with "two-time rp".
+two-time is a small interactive login shell written in Rust, with a prompt and
+color themes based on characters from the Roblox game Forsaken.  It runs
+external commands, including in the background with "&", keeps in-session line
+history, and includes a text-mode roleplay game started with "two-time rp".
+The prompt can optionally be drawn by oh-my-posh.
 
-It is not a POSIX shell: it has no pipes, redirection, job control or scripting.
-"two-time -c command" is handed to /bin/sh.
+It is not a POSIX shell: it has no pipes, redirection, globbing, variables,
+scripting or fg/bg.  When it is your login shell, ssh, scp and su run their
+commands through "two-time -c", which hands them to /bin/sh.
 
 This is an unofficial fan project, not affiliated with or endorsed by Roblox
 or the developers of Forsaken.

@@ -1,3 +1,31 @@
+# v1.2.2 — Unreleased
+
+> **Assisted by Claude**
+
+## Fixed
+- Ctrl-C pressed while the prompt was being built killed the shell.
+- `-lc` and `-l -c` started an interactive shell instead of running the command.
+- `-c` crashed on arguments that are not UTF-8.
+- The home directory was shortened inside sibling names (`/home/bob2` showed as `~2`).
+- Control characters in directory or branch names reached the terminal.
+- A detached HEAD showed no git segment.
+- A slow `git` could stall the prompt; it now gives up after 1 second.
+- The prompt ran a repository's `core.fsmonitor` command through `git`.
+
+## Added to the prompt
+- Exit status number, root indicator, SSH indicator.
+- Git dirty, ahead and behind state.
+- Background jobs count, with `command &` to start a background job (no `fg`/`bg`).
+- `TWO_TIME_GLYPH`, `TWO_TIME_ASCII=1` and `TERM=dumb` fallbacks for the `꥟` glyph.
+- Optional oh-my-posh prompt, with `config/two-time.omp.json` as an example.
+
+## Also
+- `two-time --version`.
+- AlmaLinux 10 x86_64_v2 spec.
+- The font is a weak dependency in the RPM specs.
+- `Cargo.lock` is committed.
+- The FreeBSD port's license is `MIT`.
+
 # v1.2.1 — 2026-12-23
 
 > **Assisted by Claude**

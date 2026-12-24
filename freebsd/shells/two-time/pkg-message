@@ -3,8 +3,8 @@
   message: <<EOM
 two-time has been added to /etc/shells.
 
-The prompt uses U+A95F.  If it shows as a box, install a font that covers the
-Rejang block on the machine running your terminal.
+The prompt uses U+A95F.  If it shows as a box, install Noto Sans Rejang on the
+machine running your terminal, or set TWO_TIME_ASCII=1.
 
 two-time is not a POSIX shell.  Try it by running "two-time" before you make it
 your login shell, and do not set it as the shell for root.
