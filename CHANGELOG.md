@@ -1,4 +1,4 @@
-# v1.2.2 — Unreleased
+# v1.2.2 — Released
 
 > **Assisted by Claude**
 
