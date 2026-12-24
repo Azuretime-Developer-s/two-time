@@ -44,9 +44,77 @@ All descriptions verified from FORSAKEN Wiki.
 | `TWO_TIME_PROMPT=oh-my-posh` or `TWO_TIME_OH_MY_POSH=1` | Draws the prompt with oh-my-posh |
 | `TWO_TIME_OH_MY_POSH_CONFIG` | oh-my-posh config file; else `POSH_THEME`, else `~/.config/two-time/two-time.omp.json` |
 
-An example config is in [`config/two-time.omp.json`](config/two-time.omp.json). If oh-my-posh or the config is missing or fails, the built-in prompt is used.
+See the [oh-my-posh tutorial](#-oh-my-posh-tutorial) below. An example config is in [`config/two-time.omp.json`](config/two-time.omp.json). If oh-my-posh or the config is missing or fails, the built-in prompt is used.
 
 `꥟` (U+A95F) is in the Rejang block, so the font to install is **Noto Sans Rejang**.
+
+---
+
+## ꥟ oh-my-posh tutorial
+
+two-time 1.2.2 or newer can draw its prompt with [oh-my-posh](https://ohmyposh.dev). These steps are for Linux; oh-my-posh with two-time has not been tried on FreeBSD.
+
+**1. Check your version**
+
+```sh
+two-time --version
+```
+
+If it is older than 1.2.2, or the command opens the shell instead, build from source:
+
+```sh
+git clone https://github.com/Azuretime-Developer-s/two-time
+cd two-time
+cargo build --release --locked
+sudo install -m755 target/release/two-time /usr/bin/two-time
+```
+
+**2. Install oh-my-posh** in a directory a login shell searches ([official instructions](https://www.ohmyposh.dev/docs/installation/linux)):
+
+```sh
+curl -s https://ohmyposh.dev/install.sh | sudo bash -s -- -d /usr/local/bin
+```
+
+**3. Copy the example config**, from inside the clone:
+
+```sh
+mkdir -p ~/.config/two-time
+cp config/two-time.omp.json ~/.config/two-time/
+```
+
+RPM packages of 1.2.2 also install it under `/usr/share/`.
+
+**4. Try it**
+
+```sh
+TWO_TIME_OH_MY_POSH=1 two-time
+```
+
+**5. Keep it on**
+
+two-time does not read this variable from `~/.zshrc` or `~/.profile`.
+
+- If you start two-time from zsh, add `export TWO_TIME_OH_MY_POSH=1` to `~/.zshrc`.
+- If two-time is your login shell, add `TWO_TIME_OH_MY_POSH=1` to `/etc/environment` (read at login on most Linux distributions), then log in again.
+
+**Use another theme**
+
+Point to any local config file:
+
+```sh
+export TWO_TIME_OH_MY_POSH_CONFIG="$HOME/themes/mytheme.omp.json"
+```
+
+**Still seeing the built-in prompt?**
+
+two-time falls back to it silently.
+
+- Check that `oh-my-posh version` works and the config file is valid JSON.
+- `POSH_THEME`, if already set, is used instead of `~/.config/two-time/two-time.omp.json`.
+- `TERM=dumb` turns oh-my-posh off.
+- A render that takes over 2 seconds is dropped.
+
+Right-aligned blocks do not work, and `TWO_TIME_GLYPH` does not change an oh-my-posh theme: edit the `꥟` in the JSON file.
 
 ---
 
