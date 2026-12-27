@@ -1,3 +1,13 @@
+# v1.2.3
+
+> **Assisted by GitHub Copilot**
+
+## Added
+- Gentoo Linux ebuild and installation instructions.
+
+## Changed
+- Cargo and RPM package metadata updated to version 1.2.3.
+
 # v1.2.2 — Released
 
 > **Assisted by Claude**

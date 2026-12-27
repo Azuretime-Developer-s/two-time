@@ -21,5 +21,5 @@ fn login_flags_before_dash_c() {
 #[test]
 fn version() {
     let out = Command::new(env!("CARGO_BIN_EXE_two-time")).arg("--version").output().unwrap();
-    assert_eq!(String::from_utf8_lossy(&out.stdout), "two-time 1.2.2\n");
+    assert_eq!(String::from_utf8_lossy(&out.stdout), "two-time 1.2.3\n");
 }
