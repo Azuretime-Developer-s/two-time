@@ -31,7 +31,7 @@ cargo build --release --locked
 install -Dm755 target/release/two-time-shell %{buildroot}%{_bindir}/two-time 2>/dev/null || install -Dm755 target/release/two-time %{buildroot}%{_bindir}/two-time
 install -Dm644 LICENSE %{buildroot}%{_datadir}/licenses/%{name}/LICENSE || install -Dm644 LICENSE.md %{buildroot}%{_datadir}/licenses/%{name}/LICENSE || true
 install -Dm644 README.md %{buildroot}%{_datadir}/doc/%{name}/README.md
-install -Dm644 config/two-time.omp.json %{buildroot}%{_datadir}/doc/%{name}/two-time.omp.json
+install -Dm644 config/two-time.omp.json %{buildroot}%{_datadir}/examples/%{name}/two-time.omp.json
 
 %post
 if ! grep -q "/usr/bin/two-time" /etc/shells; then echo "/usr/bin/two-time" >> /etc/shells; fi
@@ -41,7 +41,7 @@ echo "  ꥟ two-time installed - chsh -s /usr/bin/two-time"
 %{_bindir}/two-time
 %{_datadir}/licenses/%{name}/*
 %{_datadir}/doc/%{name}/README.md
-%{_datadir}/doc/%{name}/two-time.omp.json
+%{_datadir}/examples/%{name}/two-time.omp.json
 
 %changelog
 * Thu Dec 24 2026 Azuretime Developers - 1.2.2-1

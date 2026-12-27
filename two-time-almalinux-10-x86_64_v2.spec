@@ -44,7 +44,7 @@ cargo build --release --locked
 
 %install
 install -Dm755 target/release/two-time %{buildroot}%{_bindir}/two-time
-install -Dm644 config/two-time.omp.json %{buildroot}%{_datadir}/two-time/two-time.omp.json
+install -Dm644 config/two-time.omp.json %{buildroot}%{_datadir}/examples/%{name}/two-time.omp.json
 
 %check
 notes=$(LC_ALL=C readelf -n target/release/two-time)
@@ -67,7 +67,7 @@ fi
 %license LICENSE
 %doc README.md CHANGELOG.md
 %{_bindir}/two-time
-%{_datadir}/two-time/
+%{_datadir}/examples/%{name}/
 
 %changelog
 * Thu Dec 24 2026 Azuretime Developers - 1.2.2-1.v2

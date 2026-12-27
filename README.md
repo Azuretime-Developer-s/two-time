@@ -82,7 +82,7 @@ mkdir -p ~/.config/two-time
 cp config/two-time.omp.json ~/.config/two-time/
 ```
 
-RPM packages of 1.2.3 also install it under `/usr/share/`.
+RPM packages of 1.2.3 install it at `/usr/share/examples/two-time/two-time.omp.json`.
 
 **4. Try it**
 
