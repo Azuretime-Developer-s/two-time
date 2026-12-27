@@ -1,12 +1,12 @@
 %global debug_package %{nil}
 
 Name:           two-time
-Version:        1.2.2
+Version:        1.2.3
 Release:        1%{?dist}
 Summary:        lore-coding shell with Two Time vibe ꥟
 License:        MIT
 URL:            https://github.com/Azuretime-Developer-s/two-time
-Source0:        https://github.com/Azuretime-Developer-s/two-time/archive/refs/tags/v1.2.2.tar.gz
+Source0:        https://github.com/Azuretime-Developer-s/two-time/archive/refs/tags/v1.2.3.tar.gz
 BuildRequires:  cargo
 Requires:       zsh
 # Weak dependencies: a font with U+A95F, and git for the prompt segment

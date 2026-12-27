@@ -35,7 +35,7 @@ All descriptions verified from FORSAKEN Wiki.
 
 ---
 
-## ꥟ Prompt options — v1.2.2
+## ꥟ Prompt options — v1.2.3
 
 | Variable | Effect |
 | --- | --- |
@@ -82,7 +82,7 @@ mkdir -p ~/.config/two-time
 cp config/two-time.omp.json ~/.config/two-time/
 ```
 
-RPM packages of 1.2.2 also install it under `/usr/share/`.
+RPM packages of 1.2.3 also install it under `/usr/share/`.
 
 **4. Try it**
 
@@ -220,6 +220,30 @@ chsh -s /usr/local/bin/two-time your_user
 ```
 
 The port adds `two-time` to `/etc/shells`. It is not in the official ports tree.
+
+---
+
+## ꥟ Install Shell — Gentoo
+
+From a clone of this repository, create a local overlay and install the ebuild:
+
+```sh
+sudo eselect repository create local
+sudo mkdir -p /var/db/repos/local/app-shells/two-time
+sudo cp gentoo/app-shells/two-time/two-time-1.2.3.ebuild \
+  /var/db/repos/local/app-shells/two-time/
+sudo ebuild /var/db/repos/local/app-shells/two-time/two-time-1.2.3.ebuild manifest
+sudo emerge --ask =app-shells/two-time-1.2.3
+```
+
+To use it as your login shell, add `/usr/bin/two-time` to `/etc/shells` and run:
+
+```sh
+chsh -s /usr/bin/two-time
+```
+
+The ebuild installs the example oh-my-posh config at
+`/usr/share/two-time/two-time.omp.json`.
 
 ---
 

@@ -8,7 +8,7 @@
 %global debug_package %{nil}
 
 Name:           two-time
-Version:        1.2.2
+Version:        1.2.3
 Release:        1%{?dist}.v2
 Summary:        lore-coding shell with Two Time vibe
 License:        MIT
