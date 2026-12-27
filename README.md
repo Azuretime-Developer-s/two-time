@@ -243,7 +243,7 @@ chsh -s /usr/bin/two-time
 ```
 
 The ebuild installs the example oh-my-posh config at
-`/usr/share/two-time/two-time.omp.json`.
+`/usr/share/examples/two-time/two-time.omp.json`.
 
 ---
 

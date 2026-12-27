@@ -89,7 +89,7 @@ src_install() {
 	dobin "$(cargo_target_dir)/two-time"
 	dodoc README.md CHANGELOG.md
 
-	insinto /usr/share/${PN}
+	insinto /usr/share/examples/${PN}
 	doins config/two-time.omp.json
 
 	insinto /usr/share/licenses/${PN}

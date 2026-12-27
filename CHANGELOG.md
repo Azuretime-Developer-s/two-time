@@ -3,7 +3,7 @@
 > **Assisted by GitHub Copilot**
 
 ## Added
-- Gentoo Linux ebuild and installation instructions.
+- Gentoo Linux ebuild and installation instructions, with the example oh-my-posh config installed at `/usr/share/examples/two-time/two-time.omp.json`.
 
 ## Changed
 - Cargo and RPM package metadata updated to version 1.2.3.
